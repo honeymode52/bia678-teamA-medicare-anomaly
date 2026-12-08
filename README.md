@@ -34,7 +34,7 @@ gcloud storage cp -r 01_silver 02_gold 03_matching 04_models 05_scaling gs://med
 ```
 
 1. Silver: submit each script in `01_silver/` (see the header of each file for its arguments).
-2. Scoring: `gcloud dataproc jobs submit pyspark gs://medicare-db68ab09/code/jobs/02_gold/gold_scores_v3.py --cluster=<cluster> --region=us-central1 -- 2019,2020,2021,2022,2023,2024 work_12vcpu_v3`
+2. Scoring: `gcloud dataproc jobs submit pyspark gs://medicare-db68ab09/code/jobs/02_gold/gold_scores_v3.py --cluster=medicare-work --region=us-central1 -- 2019,2020,2021,2022,2023,2024 work_12vcpu_v3`
 3. Matching: `03_matching/match_entities.py`, then the optional LSH checks.
 4. Models: `04_models/models.py`, then `ablation.py`.
 5. Load gold tables to BigQuery and create the views in `06_serving/bigquery_views/`.

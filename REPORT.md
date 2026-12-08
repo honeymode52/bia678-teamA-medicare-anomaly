@@ -115,10 +115,10 @@ Every heavy step is a submitted batch job (`gcloud dataproc jobs submit pyspark`
 
 ### Silver: one typed Parquet copy of every source
 
-Code: [01_silver/silver_rest.py](01_silver/silver_rest.py), [01_silver/silver_sunbiz_leie.py](01_silver/silver_sunbiz_leie.py).
+Code: [01_silver/silver_partb_detail.py](01_silver/silver_partb_detail.py), [01_silver/silver_rest.py](01_silver/silver_rest.py), [01_silver/silver_sunbiz_leie.py](01_silver/silver_sunbiz_leie.py).
 
 - **No `inferSchema` on multi-gigabyte CSVs.** Columns are read as text and numbers are cast once, explicitly.
-- **Part B:** each of the six years is read separately and combined with `unionByName`, so a change in column order between CMS releases cannot shift values into the wrong column. For the detail file, rows without an NPI, services or beneficiaries go to a rejects table. Result: 58,673,513 rows, 0 rejects, 3.27 GB of Parquet, 290.4 s. The by-Provider step in `silver_rest.py` shows the pattern; the detail step itself, which writes `silver/partb_prov_svc/`, was run interactively and is not in this repository as a script (see the limitations in section 7).
+- **Part B:** each of the six years is read separately and combined with `unionByName`, so a change in column order between CMS releases cannot shift values into the wrong column. For the detail file, rows without an NPI, services or beneficiaries go to a rejects table. Result: 58,673,513 rows, 0 rejects, 3.27 GB of Parquet, 290.4 s. The detail step was first run as a notebook cell and is saved here as a job script with the logic unchanged.
 - **Sunbiz** has no header. Every field is cut with `substring()` at the character positions in the state's file definition (corporation number 1 to 12, name 13 to 204, status and filing type 205 to 220, principal ZIP 335 to 344, six officer blocks from position 669). Every row was checked at exactly 1,440 characters, and all passed. The six officer blocks are exploded into one row per officer, 21,113,145 rows. This one file took 83% of ingestion time.
 - **LEIE:** an all-zero NPI means the NPI is missing, so it is turned into a null; the exclusion date is parsed to a number.
 - **Writes are partitioned by year and state,** so gold jobs read one year at a time.
@@ -435,7 +435,6 @@ Most of what broke was memory on small machines and Spark functions that look ri
 - One reviewer checked the registry links, almost all of them exact name matches, and 75% of organizations have no link at all.
 - One run per scaling configuration and no single-node baseline.
 - Rank stability missed its target.
-- The Part B detail silver step that produced the 58.7M-line table was run interactively and is not in this repository as a script, so that one step cannot be rerun from here as written.
 - Census geocoding and the enrollment reassignment links in the proposal were dropped.
 
 ### With more time
