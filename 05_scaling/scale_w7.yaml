@@ -1,0 +1,38 @@
+# Author: Paul Kim
+# Dataproc workflow: creates medicare-w7, runs the steps one after another, then deletes the cluster itself.
+# Runs server-side, so closing Cloud Shell does not stop it.
+placement:
+  managedCluster:
+    clusterName: medicare-w7
+    labels:
+      run: w7
+    config:
+      gceClusterConfig:
+        zoneUri: ''
+        internalIpOnly: true
+      softwareConfig:
+        imageVersion: 2.2-debian12
+      endpointConfig:
+        enableHttpPortAccess: true
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-standard
+          bootDiskSizeGb: 75
+      workerConfig:
+        numInstances: 7
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-standard
+          bootDiskSizeGb: 75
+jobs:
+- stepId: w7-y6
+  labels:
+    run: w7-y6
+  pysparkJob:
+    mainPythonFileUri: gs://medicare-db68ab09/code/jobs/gold_scores_scaling.py
+    args:
+    - '2019,2020,2021,2022,2023,2024'
+    - w7_y6
+    - gs://medicare-db68ab09/gold_scaling/w7_y6

@@ -1,0 +1,70 @@
+# Author: Paul Kim
+# Dataproc workflow: creates medicare-w4, runs the steps one after another, then deletes the cluster itself.
+# Runs server-side, so closing Cloud Shell does not stop it.
+placement:
+  managedCluster:
+    clusterName: medicare-w4
+    labels:
+      run: w4
+    config:
+      gceClusterConfig:
+        zoneUri: ''
+      softwareConfig:
+        imageVersion: 2.2-debian12
+      endpointConfig:
+        enableHttpPortAccess: true
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-standard
+          bootDiskSizeGb: 75
+      workerConfig:
+        numInstances: 4
+        machineTypeUri: n2-standard-2
+        diskConfig:
+          bootDiskType: pd-standard
+          bootDiskSizeGb: 75
+jobs:
+- stepId: w4-y6
+  labels:
+    run: w4-y6
+  pysparkJob:
+    mainPythonFileUri: gs://medicare-db68ab09/code/jobs/gold_scores_scaling.py
+    args:
+    - '2019,2020,2021,2022,2023,2024'
+    - w4_y6
+    - gs://medicare-db68ab09/gold_scaling/w4_y6
+- stepId: w4-y1
+  labels:
+    run: w4-y1
+  prerequisiteStepIds:
+  - w4-y6
+  pysparkJob:
+    mainPythonFileUri: gs://medicare-db68ab09/code/jobs/gold_scores_scaling.py
+    args:
+    - '2024'
+    - w4_y1
+    - gs://medicare-db68ab09/gold_scaling/w4_y1
+- stepId: w4-y2
+  labels:
+    run: w4-y2
+  prerequisiteStepIds:
+  - w4-y1
+  pysparkJob:
+    mainPythonFileUri: gs://medicare-db68ab09/code/jobs/gold_scores_scaling.py
+    args:
+    - '2023,2024'
+    - w4_y2
+    - gs://medicare-db68ab09/gold_scaling/w4_y2
+- stepId: w4-y4
+  labels:
+    run: w4-y4
+  prerequisiteStepIds:
+  - w4-y2
+  pysparkJob:
+    mainPythonFileUri: gs://medicare-db68ab09/code/jobs/gold_scores_scaling.py
+    args:
+    - '2021,2022,2023,2024'
+    - w4_y4
+    - gs://medicare-db68ab09/gold_scaling/w4_y4

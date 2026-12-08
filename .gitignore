@@ -1,0 +1,19 @@
+# data and outputs stay in Google Cloud, never in git
+*.parquet
+*.csv.gz
+*.zip
+data/
+bronze/
+silver/
+gold/
+# credentials
+*.json
+!package.json
+.env
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# os
+.DS_Store
+Thumbs.db
